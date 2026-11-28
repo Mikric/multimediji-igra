@@ -1,8 +1,11 @@
 using UnityEngine;
+using System.Collections.Generic;
+using System.Collections;
+using UnityEngine.InputSystem;
 
 public class Testing : MonoBehaviour
 {
-   
+    [SerializeField] private Unit unit;
     
     private void Start()
     {
@@ -11,6 +14,10 @@ public class Testing : MonoBehaviour
     }
 
     private void Update(){
+           if (Keyboard.current.tKey.wasPressedThisFrame)
+        {
           
+        
+        }
     }
 }

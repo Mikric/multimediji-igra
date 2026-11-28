@@ -1,39 +1,36 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using System;
 
 public class Unit : MonoBehaviour
 {
-    [SerializeField] private float moveSpeed = 4f;
-    [SerializeField] private Animator unitAnimator;
-    private Vector3 targetPosition;
+    private const int ACTION_POINTS_MAX=2;
+
+    public static event EventHandler onAnyActionPointsChanged;
     private GridPosition gridPosition;
-    float rotateSpeed = 360f;
+    private MoveAction moveAction;
+    private SpinAction spinAction;
+    private BaseAction[] baseActionArray;
+    private int actionPoints=ACTION_POINTS_MAX;
 
     private void Awake()
     {
-        targetPosition = transform.position;
+        moveAction = GetComponent<MoveAction>();
+        spinAction = GetComponent<SpinAction>();
+        baseActionArray=GetComponents<BaseAction>();
     }
-
-
+  
     private void Start()
     {
         GridPosition gridPosition= LevelGrid.Instance.GetGridPosition(transform.position);
         LevelGrid.Instance.AddUnitAtGridPosition(gridPosition,this);
+
+        TurnSystem.Instance.OnTurnChanged+=TurnSystem_OnTurnChanged;
     }
     private void Update()
     {   
-        transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed*Time.deltaTime);
-
-        bool IsWalking = (targetPosition - transform.position).sqrMagnitude > 0.0001f;
-        unitAnimator.SetBool("IsWalking", IsWalking);
-
-        if (IsWalking)
-        {
-            Vector3 moveDirection = (targetPosition - transform.position).normalized;
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
-        }
+       
         
         GridPosition newGridPosition = LevelGrid.Instance.GetGridPosition(transform.position);
         if(newGridPosition != gridPosition){
@@ -42,8 +39,54 @@ public class Unit : MonoBehaviour
         }
     }
 
-    public void Move(Vector3 targetPosition)
+    public MoveAction GetMoveAction()
     {
-        this.targetPosition = targetPosition;
+        return moveAction;
+    }
+    public SpinAction GetSpinAction()
+    {
+        return spinAction;
+    }
+
+    public GridPosition GetGridPosition()
+    {
+        return gridPosition;
+    }
+    public BaseAction[] GetBaseActionArray()
+    {
+        return baseActionArray;
+    }
+    public bool TryToSpendActionPointsToTakeAction(BaseAction baseAction)
+    {
+        if (CanSpendActionPointsToTakeAction(baseAction))
+        {
+            SpendActionPoints(baseAction.GetActionPointsCost());
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    public bool CanSpendActionPointsToTakeAction(BaseAction baseAction)
+    {
+        return actionPoints >= baseAction.GetActionPointsCost();
+    }
+    private void SpendActionPoints(int amount)
+    {
+        actionPoints-=amount;
+
+        onAnyActionPointsChanged?.Invoke(this,EventArgs.Empty);
+    }
+    public int GetActionPoints()
+    {
+        return actionPoints;
+    }
+    private void TurnSystem_OnTurnChanged(object sender, EventArgs e)
+    {
+        actionPoints =ACTION_POINTS_MAX;
+
+        onAnyActionPointsChanged?.Invoke(this,EventArgs.Empty);
+
     }
 }
