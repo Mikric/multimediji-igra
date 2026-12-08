@@ -52,6 +52,10 @@ PrefabInstance:
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
       objectReference: {fileID: 2100000, guid: 7d22fc6b9a431b043a917fb89a80bcfc, type: 2}
+    - target: {fileID: 3996078141932585847, guid: d843d67c8df984d4b82a6cd7ad80c99c, type: 3}
+      propertyPath: ragdollPrefab
+      value: 
+      objectReference: {fileID: 629753563768512772, guid: 4dc1e6e47c05c354588259fe8cea5602, type: 3}
     - target: {fileID: 8801355856125746277, guid: d843d67c8df984d4b82a6cd7ad80c99c, type: 3}
       propertyPath: m_Name
       value: UnitEnemy

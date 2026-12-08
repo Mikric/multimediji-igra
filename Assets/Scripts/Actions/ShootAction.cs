@@ -69,15 +69,14 @@ public class ShootAction : BaseAction
     }
     public override void TakeAction(GridPosition gridPosition, Action onActionComplete)
     {
-        ActionStart(onActionComplete);
 
         targetUnit = LevelGrid.Instance.GetUnitAtGridPosition(gridPosition);
 
-        Debug.Log("Aiming");
         state = State.Aiming;
         float aimingStateTime = 1f;
         stateTimer = aimingStateTime;
         canShootBullet = true;
+        ActionStart(onActionComplete);
     }
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -138,6 +137,10 @@ public class ShootAction : BaseAction
     private void Shoot()
     {
         OnShoot?.Invoke(this, new OnShootEventArgs { targetUnit = targetUnit, shootingUnit = unit});
-        targetUnit.Damage();
+        targetUnit.Damage(40);
+    }
+    public Unit GetTargetUnit()
+    {
+        return targetUnit;
     }
 }
