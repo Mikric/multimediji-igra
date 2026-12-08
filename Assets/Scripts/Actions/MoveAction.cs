@@ -6,10 +6,10 @@ using System;
 public class MoveAction : BaseAction
 {
     private Vector3 targetPosition;
-
+    public event EventHandler OnStartMoving;
+    public event EventHandler OnStopMoving;
     public delegate void MoveCompleteDelegate();
     private MoveCompleteDelegate onMoveComplete;
-    [SerializeField] private Animator unitAnimator;
     [SerializeField] private float moveSpeed = 4f;
 
     [SerializeField] private int maxMoveDistance=4;
@@ -32,27 +32,27 @@ public class MoveAction : BaseAction
          transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed*Time.deltaTime);
 
         bool IsWalking = (targetPosition - transform.position).sqrMagnitude > 0.0001f;
-        unitAnimator.SetBool("IsWalking", IsWalking);
+        //unitAnimator.SetBool("IsWalking", IsWalking);
 
         if (IsWalking)
         {
             Vector3 moveDirection = (targetPosition - transform.position).normalized;
             Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
             transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
-            
+        
         }
          else
     {
-        isActive = false;
-        onActionComplete();
+            OnStopMoving?.Invoke(this, EventArgs.Empty);
+            ActionComplete();
     }
     }
 
     public override void TakeAction(GridPosition gridPosition, Action onActionComplete)
     {
-         this.onActionComplete = onActionComplete;
+        ActionStart(onActionComplete);
         this.targetPosition = LevelGrid.Instance.GetWorldPosition(gridPosition);
-        isActive=true;
+        OnStartMoving?.Invoke(this, EventArgs.Empty);
     }
 
 

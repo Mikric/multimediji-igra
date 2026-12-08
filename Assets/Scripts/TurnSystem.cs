@@ -6,6 +6,7 @@ using System;
 public class TurnSystem : MonoBehaviour
 {
     private int turnNumber=1;
+    private bool isPlayerTurn = false;
     public static TurnSystem Instance {get; private set;}
 
     public event EventHandler OnTurnChanged;
@@ -24,11 +25,15 @@ public class TurnSystem : MonoBehaviour
     public void NextTurn()
     {
         turnNumber++;
-
+        isPlayerTurn = !isPlayerTurn;
         OnTurnChanged?.Invoke(this, EventArgs.Empty);
     }
     public int GetTurnNumber()
     {
         return turnNumber;
+    }
+    public bool IsPlayerTurn()
+    {
+        return isPlayerTurn;
     }
 }
