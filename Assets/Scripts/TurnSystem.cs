@@ -6,7 +6,7 @@ using System;
 public class TurnSystem : MonoBehaviour
 {
     private int turnNumber=1;
-    private bool isPlayerTurn = false;
+    private bool isPlayerTurn = true;
     public static TurnSystem Instance {get; private set;}
 
     public event EventHandler OnTurnChanged;

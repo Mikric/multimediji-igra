@@ -8,12 +8,15 @@ public class Unit : MonoBehaviour
     private const int ACTION_POINTS_MAX=2;
 
     public static event EventHandler onAnyActionPointsChanged;
+    public static event EventHandler OnAnyUnitSpawned;
+    public static event EventHandler OnAnyUnitDead;
 
     [SerializeField] private bool isEnemy;
 
     private GridPosition gridPosition;
     private HealthSystem healthSystem;
     private MoveAction moveAction;
+    private ShootAction shootAction;
     private SpinAction spinAction;
     private BaseAction[] baseActionArray;
     private int actionPoints=ACTION_POINTS_MAX;
@@ -23,7 +26,8 @@ public class Unit : MonoBehaviour
         healthSystem = GetComponent<HealthSystem>();
         moveAction = GetComponent<MoveAction>();
         spinAction = GetComponent<SpinAction>();
-        baseActionArray=GetComponents<BaseAction>();
+        shootAction = GetComponent<ShootAction>();
+        baseActionArray =GetComponents<BaseAction>();
     }
   
     private void Start()
@@ -33,6 +37,8 @@ public class Unit : MonoBehaviour
 
         TurnSystem.Instance.OnTurnChanged+=TurnSystem_OnTurnChanged;
         healthSystem.OnDead += HealthSystem_OnDead;
+
+        OnAnyUnitSpawned?.Invoke(this, EventArgs.Empty);
     }
     private void Update()
     {   
@@ -40,14 +46,19 @@ public class Unit : MonoBehaviour
         
         GridPosition newGridPosition = LevelGrid.Instance.GetGridPosition(transform.position);
         if(newGridPosition != gridPosition){
-            LevelGrid.Instance.UnitMovedGridPosition(this,gridPosition,newGridPosition);
+            GridPosition oldGridPosition = gridPosition;
             gridPosition=newGridPosition;
+            LevelGrid.Instance.UnitMovedGridPosition(this, oldGridPosition, newGridPosition);
         }
     }
 
     public MoveAction GetMoveAction()
     {
         return moveAction;
+    }
+    public ShootAction GetShootAction()
+    {
+        return shootAction;
     }
     public SpinAction GetSpinAction()
     {
@@ -90,6 +101,7 @@ public class Unit : MonoBehaviour
     }
     private void TurnSystem_OnTurnChanged(object sender, EventArgs e)
     {
+        Debug.Log("Nesto");
         if ((IsEnemy() && !TurnSystem.Instance.IsPlayerTurn()) || (!IsEnemy() && TurnSystem.Instance.IsPlayerTurn()))
         {
             actionPoints =ACTION_POINTS_MAX;
@@ -112,5 +124,10 @@ public class Unit : MonoBehaviour
     {
         LevelGrid.Instance.RemoveUnitAtGridPosition(gridPosition, this);
         Destroy(gameObject);
+        OnAnyUnitDead?.Invoke(this, EventArgs.Empty);
+    }
+    public float GetHealthNormalized()
+    {
+        return healthSystem.GetHealthNormalized();
     }
 }

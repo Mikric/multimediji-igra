@@ -67,5 +67,25 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8801355856125746277, guid: d843d67c8df984d4b82a6cd7ad80c99c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2265293334591671178}
   m_SourcePrefab: {fileID: 100100000, guid: d843d67c8df984d4b82a6cd7ad80c99c, type: 3}
+--- !u!1 &3997153283075926363 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8801355856125746277, guid: d843d67c8df984d4b82a6cd7ad80c99c, type: 3}
+  m_PrefabInstance: {fileID: 5574347200637121854}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2265293334591671178
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3997153283075926363}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a89e726ee3b45de43a91e656cdfbd601, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpinAction

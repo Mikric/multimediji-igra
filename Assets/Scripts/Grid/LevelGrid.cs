@@ -1,10 +1,12 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System;
 
 public class LevelGrid : MonoBehaviour
 {
     public static LevelGrid Instance {get; private set;}
      [SerializeField] private Transform gridObjectDebugPrefab;
+    public event EventHandler OnAnyMovedGridPosition;
      private GridSystem gridSystem;
     private void Awake() {
           if(Instance != null)
@@ -40,6 +42,7 @@ public class LevelGrid : MonoBehaviour
         RemoveUnitAtGridPosition(fromGridPosition,unit);
 
         AddUnitAtGridPosition(toGridPosition,unit);
+        OnAnyMovedGridPosition?.Invoke(this, EventArgs.Empty);
     }
 
     public GridPosition GetGridPosition(Vector3 worldPosition) => gridSystem.GetGridPosition(worldPosition);
