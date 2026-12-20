@@ -20,6 +20,8 @@ public class ShootAction : BaseAction
         public Unit targetUnit;
         public Unit shootingUnit;
     }
+
+    [SerializeField] private LayerMask obstaclesLayerMask;
     private State state;
     private int maxShootDistance = 7;
     private float stateTimer;
@@ -65,6 +67,19 @@ public class ShootAction : BaseAction
                     //Oba coveka su na istom timu
                     continue;
                 }
+                
+                Vector3 unitWorldPosition = LevelGrid.Instance.GetWorldPosition(unitGridPosition);
+                Vector3 shootDirection = (targetUnit.GetWorldPosition() - unitWorldPosition).normalized;
+                float unitShoulderHeight = 1.7f;
+                if(Physics.Raycast(unitWorldPosition + Vector3.up * unitShoulderHeight,
+                                    shootDirection,
+                                    Vector3.Distance(unitWorldPosition, targetUnit.GetWorldPosition()),
+                                    obstaclesLayerMask))
+                {
+                    //Blocked by obstacle
+                    continue;
+                }
+
                 validGridPositionList.Add(testGridPosition);
 
             }

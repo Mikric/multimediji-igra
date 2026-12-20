@@ -5,7 +5,7 @@ using System;
 
 public class MoveAction : BaseAction
 {
-    private Vector3 targetPosition;
+    private List<Vector3> positionList;
     public event EventHandler OnStartMoving;
     public event EventHandler OnStopMoving;
     public delegate void MoveCompleteDelegate();
@@ -15,43 +15,65 @@ public class MoveAction : BaseAction
     [SerializeField] private int maxMoveDistance=4;
 
     float rotateSpeed = 360f;
-    
- 
-    protected override void Awake()
-    {
-        base.Awake();
-        targetPosition = transform.position;
-    }
+    private int currentPositionIndex;
 
     private void Update()
     {
         if (!isActive)
         {
-         return;   
+            return;   
         }
-         transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed*Time.deltaTime);
 
-        bool IsWalking = (targetPosition - transform.position).sqrMagnitude > 0.0001f;
-        //unitAnimator.SetBool("IsWalking", IsWalking);
+        Vector3 targetPosition = positionList[currentPositionIndex];
+        Vector3 moveDirection = (targetPosition - transform.position).normalized;
 
-        if (IsWalking)
+        float rotateSpeed = 10f;
+        transform.forward = Vector3.Lerp(transform.forward, moveDirection, Time.deltaTime * rotateSpeed);
+
+        float stoppingDistance = .1f;
+
+        if(Vector3.Distance(transform.position, targetPosition) > stoppingDistance)
         {
-            Vector3 moveDirection = (targetPosition - transform.position).normalized;
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
-        
+            float moveSpeed = 4f;
+            transform.position += moveDirection * moveSpeed * Time.deltaTime;
         }
-         else
-    {
-            OnStopMoving?.Invoke(this, EventArgs.Empty);
-            ActionComplete();
-    }
+        else
+        {
+            currentPositionIndex++;
+            if (currentPositionIndex >= positionList.Count)
+            {
+                OnStopMoving?.Invoke(this, EventArgs.Empty);
+                ActionComplete();   
+            }
+            
+        }
+        // transform.position = Vector3.MoveTowards(transform.position, targetPosition, moveSpeed*Time.deltaTime);
+
+        // bool IsWalking = (targetPosition - transform.position).sqrMagnitude > 0.0001f;
+        // //unitAnimator.SetBool("IsWalking", IsWalking);
+
+        // if (IsWalking)
+        // {
+        //     Vector3 moveDirection = (targetPosition - transform.position).normalized;
+        //     Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+        //     transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, rotateSpeed * Time.deltaTime);
+        
+        // }
+        
     }
 
     public override void TakeAction(GridPosition gridPosition, Action onActionComplete)
     {
-        
-        this.targetPosition = LevelGrid.Instance.GetWorldPosition(gridPosition);
+        List<GridPosition> pathGridPositionList = Pathfinding.Instance.FindPath(unit.GetGridPosition(), gridPosition, out int pathLength);
+
+        currentPositionIndex = 0;
+        positionList = new List<Vector3>();
+
+        foreach(GridPosition pathGridPosition in pathGridPositionList)
+        {
+            positionList.Add(LevelGrid.Instance.GetWorldPosition(pathGridPosition));
+        }
+
         OnStartMoving?.Invoke(this, EventArgs.Empty);
         ActionStart(onActionComplete);
     }
@@ -84,6 +106,22 @@ public class MoveAction : BaseAction
                     //grid pozicija je zauzeta
                     continue;
                 }
+
+                if (!Pathfinding.Instance.IsWalkableGridPosition(testGridPosition))
+                {
+                    continue;
+                }
+                if(!Pathfinding.Instance.HasPath(unitGridPosition, testGridPosition))
+                {
+                    continue;
+                }
+
+                int pathFindingDistanceMultiplier = 10;
+                if(Pathfinding.Instance.GetPathLength(unitGridPosition, testGridPosition) > maxMoveDistance * pathFindingDistanceMultiplier)
+                {
+                    continue;
+                }
+
                 validGridPositionList.Add(testGridPosition);
                 
             }
@@ -97,7 +135,7 @@ public class MoveAction : BaseAction
     }
     public override EnemyAIAction GetEnemyAIAction(GridPosition gridPosition)
     {
-        int targetCountAtGridPosition = unit.GetShootAction().GetTargetCountAtPosition(gridPosition);
+        int targetCountAtGridPosition = unit.GetAction<ShootAction>().GetTargetCountAtPosition(gridPosition);
         return new EnemyAIAction
         {
             gridPosition = gridPosition,

@@ -635,6 +635,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe63054d728ff634a9071007bf5944c2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ShootAction
+  obstaclesLayerMask:
+    serializedVersion: 2
+    m_Bits: 256
 --- !u!114 &6258862497369196708
 MonoBehaviour:
   m_ObjectHideFlags: 0

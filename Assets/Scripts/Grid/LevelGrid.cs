@@ -5,11 +5,15 @@ using System;
 public class LevelGrid : MonoBehaviour
 {
     public static LevelGrid Instance {get; private set;}
-     [SerializeField] private Transform gridObjectDebugPrefab;
+    [SerializeField] private Transform gridObjectDebugPrefab;
+    [SerializeField] private int width;
+    [SerializeField] private int height;
+    [SerializeField] private float cellSize;
     public event EventHandler OnAnyMovedGridPosition;
-     private GridSystem gridSystem;
+    private GridSystem<GridObject> gridSystem;
     private void Awake() {
-          if(Instance != null)
+        
+        if(Instance != null)
         {
             Debug.LogError("There is more that one LevelGrid" + transform +" - " +Instance);
             Destroy(gameObject);
@@ -17,8 +21,14 @@ public class LevelGrid : MonoBehaviour
         }
         Instance = this;
 
-        gridSystem= new GridSystem(10,10,2f);
-        gridSystem.CreateDebugObjects(gridObjectDebugPrefab);
+        gridSystem= new GridSystem<GridObject>(width,height,cellSize, 
+            (GridSystem<GridObject> g, GridPosition gridPosition) => new GridObject(g, gridPosition));
+        //gridSystem.CreateDebugObjects(gridObjectDebugPrefab);
+    }
+
+    private void Start()
+    {
+        Pathfinding.Instance.Setup(width, height, cellSize);
     }
 
     public void AddUnitAtGridPosition(GridPosition gridPosition,Unit unit)
