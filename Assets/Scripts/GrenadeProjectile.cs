@@ -45,6 +45,10 @@ public class GrenadeProjectile : MonoBehaviour
                 {
                     targetUnit.Damage(30);
                 }
+                if (collider.TryGetComponent<DestructableCrate>(out DestructableCrate destructableCrate))
+                {
+                    destructableCrate.Damage();
+                }
             }
             OnanyGrenadeExploded?.Invoke(this,EventArgs.Empty);
             trailRenderer.transform.parent = null;
