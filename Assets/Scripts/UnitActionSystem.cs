@@ -87,8 +87,8 @@ public class UnitActionSystem : MonoBehaviour
 
     private bool TryHandleMovementSelection()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame){
-        Ray ray = Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue());
+        if (InputMenager.Instance.IsMouseButtonDown()){
+        Ray ray = Camera.main.ScreenPointToRay(InputMenager.Instance.GetMouseScreenPosition());
         if (Physics.Raycast(ray, out RaycastHit raycastHit, float.MaxValue, unitLayerMask))
         {
             if(raycastHit.transform.TryGetComponent<Unit>(out Unit unit))

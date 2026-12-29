@@ -8,6 +8,9 @@ public class UnitAnimatior : MonoBehaviour
     [SerializeField] private Animator animator;
     [SerializeField] private Transform bulletProjectilePrefab;
     [SerializeField] private Transform shootPointTransform;
+    [SerializeField] private Transform rifleTransform;
+    [SerializeField] private Transform swordTransform;
+
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     private void Awake()
     {
@@ -20,7 +23,24 @@ public class UnitAnimatior : MonoBehaviour
         {
             shootAction.OnShoot += ShootAction_OnShoot;
         }
+        if (TryGetComponent<SwordAction>(out SwordAction swordAction))
+        {
+            swordAction.onSwordActionStarted += swordAction_onSwordActionStarted;
+            swordAction.onSwordActionCompleted += swordAction_onSwordActionCompleted;
+        }
     }
+
+    private void swordAction_onSwordActionStarted(object sender, EventArgs e)
+    {
+        EquidSword();
+        animator.SetTrigger("SwordSlash");
+    }
+
+    private void swordAction_onSwordActionCompleted(object sender, EventArgs e)
+    {
+        EquidRifle();
+    }
+
     private void MoveAction_OnStartMoving(object sender, EventArgs e)
     {
         animator.SetBool("IsWalking", true);
@@ -38,9 +58,9 @@ public class UnitAnimatior : MonoBehaviour
         targetUnitShootAtPosition.y = shootPointTransform.position.y;
         bulletProjectile.Setup(targetUnitShootAtPosition);
     }
-    void Start()
+    private void Start()
     {
-        
+        EquidRifle();
     }
 
     // Update is called once per frame
@@ -48,4 +68,15 @@ public class UnitAnimatior : MonoBehaviour
     {
         
     }
+    private void EquidSword()
+    {
+        swordTransform.gameObject.SetActive(true);
+        rifleTransform.gameObject.SetActive(false);
+    }
+    private void EquidRifle()
+    {
+        swordTransform.gameObject.SetActive(false);
+        rifleTransform.gameObject.SetActive(true);
+    }
+
 }

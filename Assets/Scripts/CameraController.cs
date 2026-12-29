@@ -31,43 +31,24 @@ public class CameraController : MonoBehaviour
     }
     private void HandleMovement()
     {
-        Vector3 inputMoveDir = Vector3.zero;
+        Vector2 inputMoveDir = InputMenager.Instance.GetCameraMoveVector();
 
-        if (Keyboard.current.wKey.isPressed)
-        {
-            inputMoveDir.z = +1f;
-        }
-        if (Keyboard.current.sKey.isPressed)
-        {
-            inputMoveDir.z = -1f;
-        }
-        if (Keyboard.current.aKey.isPressed)
-        {
-            inputMoveDir.x = -1f;
-        }
-        if (Keyboard.current.dKey.isPressed)
-        {
-            inputMoveDir.x = +1f;
-        }
+        
         float moveSpeed=10f;
-        Vector3 moveVector=transform.forward*inputMoveDir.z +transform.right* inputMoveDir.x;
+        Vector3 moveVector=transform.forward*inputMoveDir.y +transform.right* inputMoveDir.x;
         transform.position += moveVector*moveSpeed*Time.deltaTime;
     }
-     private void HandleRotation()
-     {
-        Vector3 rotationVector=new Vector3(0,0,0);
-         if (Keyboard.current.qKey.isPressed)
-        {
-            rotationVector.y= +1f;
-        }
-         if (Keyboard.current.eKey.isPressed)
-        {
-            rotationVector.y= -1f;
-        }
-        float rotationSpeed=100f;
-        transform.eulerAngles +=rotationVector* rotationSpeed* Time.deltaTime;
-     }
-   private void HandleZoom()
+    private void HandleRotation()
+    {
+        Vector3 rotationVector = new Vector3(0, 0, 0);
+
+        rotationVector.y = InputMenager.Instance.GetCameraRotateAmoount();
+
+        float rotationSpeed = 100f;
+
+        transform.eulerAngles += rotationVector * rotationSpeed * Time.deltaTime;
+    }
+    private void HandleZoom()
 {
   if (Mouse.current == null) return;
 
